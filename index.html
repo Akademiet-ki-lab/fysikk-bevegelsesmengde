@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bevaring av bevegelsesmengde</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px 0;
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    background: #f5f7fa;
+    font-family: sans-serif;
+    color: #1a1a1a;
+  }
+  h1 { margin: 0; font-size: 28px; }
+  p { margin: 0; color: #4b5563; }
+  svg {
+    width: min(960px, 96vw);
+    height: auto;
+    background: #fff;
+    border: 1px solid #d5dae1;
+    border-radius: 10px;
+  }
+  text { font-family: sans-serif; }
+  .panel {
+    width: min(960px, 96vw);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .boks {
+    background: #fff;
+    border: 1px solid #d5dae1;
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .boks h2 { margin: 0 0 10px; font-size: 16px; }
+  #glidere { flex: 1 1 380px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .glider label { display: block; font-size: 15px; margin-bottom: 4px; }
+  .glider input { width: 100%; }
+  .glider output { font-weight: bold; }
+  #stoett { flex: 1 1 380px; display: flex; flex-direction: column; gap: 8px; }
+  .valg {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 2px solid #d5dae1;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .valg:has(input:checked) { border-color: #1e5bc6; background: #eef3fc; }
+  .valg input { margin-top: 3px; }
+  .valg strong { display: block; font-size: 15px; }
+  .valg span { font-size: 13px; color: #4b5563; }
+  .valg:has(input:disabled) { cursor: default; opacity: 0.7; }
+  #kontroll { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  button {
+    font-size: 17px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 6px;
+    background: #1e5bc6;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: #1749a8; }
+  button:disabled { background: #9aa6bb; cursor: default; }
+  button.sekundaer { background: #6b7280; }
+  button.sekundaer:hover { background: #4b5563; }
+  #melding { color: #374151; font-size: 15px; }
+  #melding.advarsel { color: #b42318; }
+  #tid { margin-left: auto; font-size: 15px; color: #4b5563; font-variant-numeric: tabular-nums; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid #e5e8ed; }
+  th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+  th { font-weight: 600; color: #374151; }
+  td.sum { font-weight: bold; }
+  tr.etter td { color: #1a1a1a; }
+</style>
+</head>
+<body>
+<h1>Bevaring av bevegelsesmengde</h1>
+<p>To klosser på et horisontalt, friksjonsfritt underlag. Velg masser, startfarter og type støt.</p>
+
+<svg viewBox="0 0 900 330" role="img" aria-label="Klossene A og B på et horisontalt, friksjonsfritt underlag">
+  <defs>
+    <marker id="pil-blaa" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 z" fill="#1e5bc6"/>
+    </marker>
+    <marker id="pil-groenn" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 z" fill="#1b8a3c"/>
+    </marker>
+    <marker id="pil-svart" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 z" fill="#1a1a1a"/>
+    </marker>
+    <pattern id="skravur" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="12" stroke="#8a929d" stroke-width="2"/>
+    </pattern>
+    <linearGradient id="klossA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e86a6a"/>
+      <stop offset="1" stop-color="#c93c3c"/>
+    </linearGradient>
+    <linearGradient id="klossB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5f9be8"/>
+      <stop offset="1" stop-color="#2f6fc4"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="30" y="250" width="840" height="30" fill="url(#skravur)"/>
+  <line x1="30" y1="250" x2="870" y2="250" stroke="#1a1a1a" stroke-width="3"/>
+  <line x1="30" y1="240" x2="30" y2="260" stroke="#1a1a1a" stroke-width="3"/>
+  <line x1="870" y1="240" x2="870" y2="260" stroke="#1a1a1a" stroke-width="3"/>
+  <text x="450" y="305" text-anchor="middle" font-size="15" fill="#4b5563">Horisontalt, friksjonsfritt underlag</text>
+
+  <line x1="60" y1="60" x2="150" y2="60" stroke="#1a1a1a" stroke-width="2.5" marker-end="url(#pil-svart)"/>
+  <text x="160" y="66" font-size="20" font-style="italic">x</text>
+  <text x="60" y="42" font-size="14" fill="#4b5563">Positiv retning</text>
+
+  <rect id="rA" rx="4" fill="url(#klossA)" stroke="#8f2323" stroke-width="2"/>
+  <text id="bokstavA" text-anchor="middle" font-weight="bold" fill="#fff">A</text>
+  <text id="masseA" text-anchor="middle" font-size="12" fill="#fff"></text>
+
+  <rect id="rB" rx="4" fill="url(#klossB)" stroke="#1d4a8c" stroke-width="2"/>
+  <text id="bokstavB" text-anchor="middle" font-weight="bold" fill="#fff">B</text>
+  <text id="masseB" text-anchor="middle" font-size="12" fill="#fff"></text>
+
+  <line id="pilA" stroke="#1e5bc6" stroke-width="4" marker-end="url(#pil-blaa)"/>
+  <text id="vA" font-size="18" font-style="italic" fill="#1e5bc6" text-anchor="end"></text>
+  <line id="pilB" stroke="#1b8a3c" stroke-width="4" marker-end="url(#pil-groenn)"/>
+  <text id="vB" font-size="18" font-style="italic" fill="#1b8a3c" text-anchor="start"></text>
+</svg>
+
+<div class="panel">
+  <div class="boks" id="glidere">
+    <div class="glider">
+      <label for="mA">m<sub>A</sub> = <output id="mA-ut"></output> kg</label>
+      <input type="range" id="mA" min="1" max="5" step="0.5" value="2">
+    </div>
+    <div class="glider">
+      <label for="mB">m<sub>B</sub> = <output id="mB-ut"></output> kg</label>
+      <input type="range" id="mB" min="1" max="5" step="0.5" value="3">
+    </div>
+    <div class="glider">
+      <label for="v0A">v<sub>0A</sub> = <output id="v0A-ut"></output> m/s</label>
+      <input type="range" id="v0A" min="-5" max="5" step="0.5" value="3">
+    </div>
+    <div class="glider">
+      <label for="v0B">v<sub>0B</sub> = <output id="v0B-ut"></output> m/s</label>
+      <input type="range" id="v0B" min="-5" max="5" step="0.5" value="-1">
+    </div>
+  </div>
+
+  <div class="boks" id="stoett">
+    <h2>Type støt</h2>
+    <label class="valg">
+      <input type="radio" name="stoet" value="1" checked>
+      <div><strong>Elastisk støt</strong><span>Kinetisk energi bevares</span></div>
+    </label>
+    <label class="valg">
+      <input type="radio" name="stoet" value="0.5">
+      <div><strong>Delvis uelastisk støt</strong><span>Klossene spretter fra hverandre, men noe energi går tapt (e&nbsp;=&nbsp;0,5)</span></div>
+    </label>
+    <label class="valg">
+      <input type="radio" name="stoet" value="0">
+      <div><strong>Fullstendig uelastisk støt</strong><span>Klossene henger sammen etter støtet</span></div>
+    </label>
+  </div>
+
+  <div id="kontroll">
+    <button id="start">Start simulering</button>
+    <button id="nullstill" class="sekundaer">Nullstill</button>
+    <span id="melding"></span>
+    <span id="tid"></span>
+  </div>
+
+  <div class="boks" style="flex: 1 1 100%;">
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>v<sub>A</sub> (m/s)</th>
+          <th>v<sub>B</sub> (m/s)</th>
+          <th>p<sub>A</sub> (kg·m/s)</th>
+          <th>p<sub>B</sub> (kg·m/s)</th>
+          <th>p<sub>A</sub> + p<sub>B</sub> (kg·m/s)</th>
+          <th>E<sub>k,A</sub> (J)</th>
+          <th>E<sub>k,B</sub> (J)</th>
+          <th>E<sub>k,A</sub> + E<sub>k,B</sub> (J)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr id="rad-foer"></tr>
+        <tr id="rad-etter" class="etter"></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const SKALA = 70;
+  const X0 = 30;
+  const GRUNN = 250;
+  const PIL_Y = 130;
+  const PIL_SKALA = 30;
+  const BANE = 12;
+  const START_A = 1.5;
+  const START_B = 7.5;
+  const MAKS_TID = 60;
+
+  const $ = id => document.getElementById(id);
+  const glidere = ['mA', 'mB', 'v0A', 'v0B'];
+
+  let mA, mB, v0A, v0B, e;
+  let xA, xB, vA, vB, t;
+  let kjorer = false, stoetet = false, raf = 0, forrige = 0;
+
+  const bredde = m => 0.5 + 0.15 * m;
+
+  function fmt(x, d = 2) {
+    if (Math.abs(x) < 5e-9) x = 0;
+    return x.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function lesInput() {
+    mA = +$('mA').value;
+    mB = +$('mB').value;
+    v0A = +$('v0A').value;
+    v0B = +$('v0B').value;
+    e = +document.querySelector('input[name="stoet"]:checked').value;
+    for (const id of glidere) $(id + '-ut').textContent = fmt(+$(id).value, 1);
+  }
+
+  function nullstill() {
+    cancelAnimationFrame(raf);
+    kjorer = false;
+    stoetet = false;
+    lesInput();
+    xA = START_A;
+    xB = START_B;
+    vA = v0A;
+    vB = v0B;
+    t = 0;
+    visMelding('');
+    laas(false);
+    tegn();
+    oppdaterTabell();
+  }
+
+  function laas(laast) {
+    for (const id of glidere) $(id).disabled = laast;
+    for (const r of document.querySelectorAll('input[name="stoet"]')) r.disabled = laast;
+    $('start').disabled = laast;
+  }
+
+  function tegn() {
+    const wA = bredde(mA), wB = bredde(mB);
+    tegnKloss('A', xA, wA, mA, vA, '#1e5bc6');
+    tegnKloss('B', xB, wB, mB, vB, '#1b8a3c');
+    $('tid').textContent = 't = ' + fmt(t) + ' s';
+  }
+
+  function tegnKloss(navn, x, w, m, v, farge) {
+    const s = w * SKALA;
+    const px = X0 + x * SKALA;
+    const midt = px + s / 2;
+    const rect = $('r' + navn);
+    rect.setAttribute('x', px);
+    rect.setAttribute('y', GRUNN - s);
+    rect.setAttribute('width', s);
+    rect.setAttribute('height', s);
+
+    const fs = s * 0.45;
+    const bokstav = $('bokstav' + navn);
+    bokstav.setAttribute('x', midt);
+    bokstav.setAttribute('y', GRUNN - s * 0.5 + fs * 0.2 - 4);
+    bokstav.setAttribute('font-size', fs);
+    const masse = $('masse' + navn);
+    masse.setAttribute('x', midt);
+    masse.setAttribute('y', GRUNN - 6);
+    masse.textContent = fmt(m, 1) + ' kg';
+
+    const pil = $('pil' + navn);
+    if (Math.abs(v) < 0.05) {
+      pil.setAttribute('visibility', 'hidden');
+    } else {
+      pil.setAttribute('visibility', 'visible');
+      pil.setAttribute('x1', midt);
+      pil.setAttribute('y1', PIL_Y);
+      pil.setAttribute('x2', midt + v * PIL_SKALA);
+      pil.setAttribute('y2', PIL_Y);
+    }
+
+    const tekst = $('v' + navn);
+    tekst.setAttribute('x', navn === 'A' ? midt + 20 : midt - 20);
+    tekst.setAttribute('y', PIL_Y - 16);
+    const ned = stoetet ? navn : '0' + navn;
+    tekst.innerHTML = 'v<tspan dy="5" font-size="13">' + ned + '</tspan>' +
+      '<tspan dy="-5" font-style="normal"> = ' + fmt(v, 1) + ' m/s</tspan>';
+  }
+
+  function tabellRad(tittel, a, b) {
+    const pA = mA * a, pB = mB * b;
+    const ekA = 0.5 * mA * a * a, ekB = 0.5 * mB * b * b;
+    return '<td>' + tittel + '</td><td>' + fmt(a) + '</td><td>' + fmt(b) + '</td><td>' +
+      fmt(pA) + '</td><td>' + fmt(pB) + '</td><td class="sum">' + fmt(pA + pB) + '</td><td>' +
+      fmt(ekA) + '</td><td>' + fmt(ekB) + '</td><td class="sum">' + fmt(ekA + ekB) + '</td>';
+  }
+
+  function oppdaterTabell() {
+    $('rad-foer').innerHTML = tabellRad('Før støtet', v0A, v0B);
+    $('rad-etter').innerHTML = stoetet
+      ? tabellRad('Etter støtet', vA, vB)
+      : '<td>Etter støtet</td><td>–</td><td>–</td><td>–</td><td>–</td><td class="sum">–</td><td>–</td><td>–</td><td class="sum">–</td>';
+  }
+
+  function start() {
+    nullstill();
+    const gap = xB - (xA + bredde(mA));
+    if (v0A - v0B <= 0) {
+      visMelding('Klossene treffer ikke hverandre. v₀A må være større enn v₀B.', true);
+      return;
+    }
+    if (gap <= 0) return;
+    kjorer = true;
+    laas(true);
+    forrige = performance.now();
+    raf = requestAnimationFrame(lopp);
+  }
+
+  function lopp(ts) {
+    const dt = Math.min(Math.max((ts - forrige) / 1000, 0), 0.05);
+    forrige = ts;
+    steg(dt);
+    tegn();
+    if (kjorer) raf = requestAnimationFrame(lopp);
+  }
+
+  function steg(dt) {
+    let igjen = dt;
+    if (!stoetet) {
+      const naermer = vA - vB;
+      const gap = xB - (xA + bredde(mA));
+      if (naermer > 0 && gap / naermer <= igjen) {
+        const tc = Math.max(gap, 0) / naermer;
+        flytt(tc);
+        stoet();
+        igjen -= tc;
+      }
+    }
+    flytt(igjen);
+    if (xA <= 0 || xB + bredde(mB) >= BANE || t >= MAKS_TID) {
+      xA = Math.max(xA, 0);
+      xB = Math.min(xB, BANE - bredde(mB));
+      avslutt();
+    }
+  }
+
+  function flytt(d) {
+    xA += vA * d;
+    xB += vB * d;
+    t += d;
+  }
+
+  function stoet() {
+    const p = mA * vA + mB * vB;
+    const rel = vA - vB;
+    const nyA = (p - mB * e * rel) / (mA + mB);
+    const nyB = (p + mA * e * rel) / (mA + mB);
+    vA = nyA;
+    vB = e === 0 ? nyA : nyB;
+    stoetet = true;
+    oppdaterTabell();
+  }
+
+  function avslutt() {
+    kjorer = false;
+    laas(false);
+    visMelding(stoetet ? 'Simuleringen er ferdig.' : 'Klossene traff ikke hverandre.');
+  }
+
+  function visMelding(tekst, advarsel = false) {
+    $('melding').textContent = tekst;
+    $('melding').classList.toggle('advarsel', advarsel);
+  }
+
+  for (const id of glidere) $(id).addEventListener('input', nullstill);
+  for (const r of document.querySelectorAll('input[name="stoet"]')) r.addEventListener('change', nullstill);
+  $('start').addEventListener('click', start);
+  $('nullstill').addEventListener('click', nullstill);
+
+  nullstill();
+</script>
+</body>
+</html>
